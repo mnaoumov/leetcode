@@ -628,9 +628,9 @@ def generate_problem_markdown(detail, solved_date=None):
     if solved_date:
         lines.append(f"solutionDate: {solved_date}")
 
-    if is_paid:
-        lines.append("keywords:")
-        lines.append('  - "[Premium](<../../Tags/Premium.md>)"')
+    keywords = ["[Premium](<../../Tags/Premium.md>)"] if is_paid else []
+    if keywords:
+        lines.append(format_property(KEYWORD_PROPERTY, keywords, quote=True).rstrip("\n"))
 
     lines.append("---")
     lines.append("")
@@ -1341,7 +1341,68 @@ def weekly_entry_yaml(entry):
 
 
 WEEKLY_BLOCK_RE = re.compile(r"^weeklyPremiumProblems:\n((?:  [- ] .+\n)*)", re.MULTILINE)
-DAILY_BLOCK_RE = re.compile(r"^dailyProblemUtcDate:\n((?:  - .+\n)*)", re.MULTILINE)
+
+DAILY_PROPERTY = "dailyProblemUtcDate"
+KEYWORD_PROPERTY = "keyword"
+# The plural name notes carried before the vault moved single-value properties to singular names.
+LEGACY_KEYWORD_PROPERTY = "keywords"
+
+
+def _property_re(name):
+    """A frontmatter property in either shape: `name: value`, or `name:` followed by an indented block list."""
+    return re.compile(rf"^{re.escape(name)}:(?P<scalar>[ \t]+\S.*)?\n(?P<block>(?:[ \t]+.*\n)*)", re.MULTILINE)
+
+
+def _unquote(value):
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        return value[1:-1]
+    return value
+
+
+def _parse_property_value(match):
+    """The values of a matched property: one for a plain string, one per item for a list."""
+    scalar = (match.group("scalar") or "").strip()
+    if scalar:
+        if scalar.startswith("[") and scalar.endswith("]") and not scalar.startswith("[["):
+            return [_unquote(v) for v in scalar[1:-1].split(",") if v.strip()]
+        return [_unquote(scalar)]
+    return [_unquote(m.group(1)) for m in re.finditer(r"^[ \t]+- (.+)$", match.group("block"), re.MULTILINE)]
+
+
+def read_property(frontmatter, *names):
+    """Every value under any of `names`, whether each holds a plain string or a list, in note order."""
+    values = []
+    for name in names:
+        for match in _property_re(name).finditer(frontmatter):
+            values.extend(v for v in _parse_property_value(match) if v not in values)
+    return values
+
+
+def format_property(name, values, quote=False):
+    """`name: value` for one value, a block list for several, nothing for none."""
+    shown = [f'"{v}"' if quote else v for v in values]
+    if not shown:
+        return ""
+    if len(shown) == 1:
+        return f"{name}: {shown[0]}\n"
+    return f"{name}:\n" + "".join(f"  - {v}\n" for v in shown)
+
+
+def write_property(frontmatter, name, values, *old_names, quote=False):
+    """Set `name` to `values` in its one-value or list shape, dropping every copy under `name` or `old_names`.
+
+    The property stays where its first copy was, or is appended when the note had none, so a note never ends up
+    carrying both the old and the new name.
+    """
+    block = format_property(name, values, quote=quote)
+    spans = sorted(m.span() for n in (name, *old_names) for m in _property_re(n).finditer(frontmatter))
+    if not spans:
+        return frontmatter + block
+    result = frontmatter[: spans[0][0]] + block
+    for (_, end), (next_start, _) in zip(spans, spans[1:]):
+        result += frontmatter[end:next_start]
+    return result + frontmatter[spans[-1][1]:]
 
 
 def parse_weekly_entries(block):
@@ -1460,11 +1521,10 @@ def backfill_daily_weekly():
         frontmatter = fm_match.group(2)
         after_fm = content[fm_match.end():]
 
-        # Parse existing daily entries
-        existing_daily = set()
-        daily_match = DAILY_BLOCK_RE.search(frontmatter)
-        if daily_match:
-            existing_daily = set(re.findall(r'(\d{4}-\d{2}-\d{2})', daily_match.group(1)))
+        # Parse existing daily entries: a plain date for one, a list for several
+        existing_daily = {
+            m.group(0) for v in read_property(frontmatter, DAILY_PROPERTY) if (m := re.search(r"\d{4}-\d{2}-\d{2}", v))
+        }
 
         # Parse existing weekly entries
         weekly_match = WEEKLY_BLOCK_RE.search(frontmatter)
@@ -1476,14 +1536,9 @@ def backfill_daily_weekly():
         if not new_daily and not new_weekly:
             continue
 
-        # Add new daily entries
+        # Add new daily entries: rewrite the property in date order, a plain date for one
         if new_daily:
-            if daily_match:
-                # Append after the existing entries
-                daily_entries = "".join(f"  - {d}\n" for d in new_daily)
-                frontmatter = DAILY_BLOCK_RE.sub(lambda m: m.group(0) + daily_entries, frontmatter, count=1)
-            else:
-                frontmatter += "dailyProblemUtcDate:\n" + "".join(f"  - {d}\n" for d in sorted(api_daily))
+            frontmatter = write_property(frontmatter, DAILY_PROPERTY, sorted(existing_daily | api_daily))
 
         # Add new weekly entries: rewrite the whole list, in date order
         if new_weekly:

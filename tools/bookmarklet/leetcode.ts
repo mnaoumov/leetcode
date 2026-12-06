@@ -78,16 +78,26 @@ function getContestPrefix(questionNumber: string): string {
 }
 
 function buildCommand(title: string, code: string, description: string): string {
-  const prefix = `dotnet run --project "${PROJECT_PATH}" --`;
+  return guardProjectPath(`dotnet run --project $p -- ${buildArguments(title, code, description)}`);
+}
 
+function buildArguments(title: string, code: string, description: string): string {
   if (isClassDesign(code)) {
-    return `${prefix} csharp-class --title "${escapeArg(title)}" --class-code "${escapeArg(code)}" --description "${escapeArg(description)}"`;
+    return `csharp-class --title "${escapeArg(title)}" --class-code "${escapeArg(code)}" --description "${escapeArg(description)}"`;
   }
 
   const codeLines = code.split('\n');
   const methodLine = codeLines.find(l => l.trim().startsWith('public') && !l.includes('class '));
   const signature = (methodLine ?? '').trim().replace(/ \{$/g, '');
-  return `${prefix} csharp-method --title "${escapeArg(title)}" --method-signature "${escapeArg(signature)}" --description "${escapeArg(description)}"`;
+  return `csharp-method --title "${escapeArg(title)}" --method-signature "${escapeArg(signature)}" --description "${escapeArg(description)}"`;
+}
+
+// The project path is baked in when the bookmarklet is generated, so a moved checkout leaves it stale.
+// The PowerShell command checks it first and says how to regenerate, instead of a bare dotnet error.
+function guardProjectPath(command: string): string {
+  const hint = 'TemplateGenerator.csproj not found at ${p}: the checkout moved since this bookmarklet was generated.'
+    + ' Run node tools/bookmarklet/generate-url.ts in the checkout and replace the saved bookmarklet.';
+  return `$p = '${PROJECT_PATH}'; if (Test-Path -LiteralPath $p) { ${command} } else { Write-Error "${hint}" }`;
 }
 
 main();

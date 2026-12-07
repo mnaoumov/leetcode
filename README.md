@@ -36,6 +36,7 @@ All [my LeetCode](https://leetcode.com/mnaoumov/) tasks solved
 | `src/LeetCode.Problems/testcase.schema.json` | The test case schema; a test case with `"kind": "classDesign"` is checked as a class design one |
 | `tests/` | Tests of the framework and of the tools |
 | `tools/` | `TemplateGenerator` (new problem folders), `LeetCodeExporter` (copies a solution in LeetCode's format), `TestCaseExporter` (rewrites test case files), `leetcode-scraper` (problem and contest notes for the vault), `bookmarklet` |
+| `package.json`, `scripts/` | The npm tooling of the repository itself: the dependency check (`npm run check:dependencies`) |
 
 ## Building
 
@@ -45,6 +46,8 @@ All [my LeetCode](https://leetcode.com/mnaoumov/) tasks solved
 2. `Full` compiles every problem: `dotnet build -c Full`, `dotnet test -c Full`.
 
 The JavaScript problems run on Node.js, so `node` and `npm` must be on `PATH`: the first build runs `npm ci` in `src/LeetCode.Framework/JavaScript` to restore `node_modules`, which is not committed.
+
+`npm ci` at the root, then `npm run check:dependencies`, checks every npm package of the repository, the nested JavaScript one included: it fails on any `npm audit` advisory and on any `npm warn` line of an install. A finding with no fix yet goes in `dependency-check-exceptions.json`, with a reason and an expiry date. It needs the network.
 
 A problem moves into `!WIP` to be worked on and back into its bucket when it is done: `TemplateGenerator finish <number>...` moves `!WIP/NNNN Title` to `NN/NNNN Title` (with no number it lists the `!WIP` problems to pick from). The bucket is searched by problem number, so a folder stored under another title counts as the destination: `finish` then asks whether to merge into it (stored files stay, new test cases are added, a differing file is written beside it as `<name>.new`), overwrite it after showing a diff, or skip. It ends with a count of what moved and what failed, and exits non-zero on any failure. Generating a problem that is stored already reuses its folder instead: a solved one moves back from its bucket into `!WIP`, every stored solution is kept, only the test cases that are new are added, and any other generated file that differs from the stored one, such as `ISolution.cs` after a signature change, is written beside it as `<name>.new` for you to reconcile. Within a problem folder, `Solution<n>` and `TestCase<n>` are padded to the width of the largest number, so they sort in order.
 

@@ -3,16 +3,19 @@ and promotes contest solutions from !WIP to their real LeetCode problem numbers.
 
 import json
 import re
+import secrets
 import shutil
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 
-PROBLEMS_DIR = Path(r"F:\@estate\vault\Learning\Misha\Programming\LeetCode\Problems")
+LEETCODE_DIR = Path(r"F:\@estate\vault\Learning\Misha\Programming\LeetCode")
+PROBLEMS_DIR = LEETCODE_DIR / "Problems"
 WEEKLY_DIR = Path(r"F:\@estate\vault\Learning\Misha\Programming\LeetCode\Contests\Weekly Contest")
 BIWEEKLY_DIR = Path(r"F:\@estate\vault\Learning\Misha\Programming\LeetCode\Contests\Biweekly Contest")
 COOKIE_FILE = Path(__file__).parent / "leetcode_cookie.txt"
@@ -1143,6 +1146,9 @@ def main():
     # --- Solved dates ---
     sync_solved_dates()
 
+    # --- Badges ---
+    sync_badges()
+
     # --- Promote contest solutions from !WIP ---
     promote_todo_problems()
 
@@ -1566,6 +1572,177 @@ def backfill_daily_weekly():
     print(f"\nDaily/weekly backfill: {updated} files updated")
 
 
+BADGES_NOTE = LEETCODE_DIR / "Badges.md"
+BADGES_FILES_DIR = LEETCODE_DIR / "!!files" / "Badges"
+BADGES_USERNAME = "mnaoumov"
+BADGES_QUERY = """
+query userBadges($username: String!) {
+  matchedUser(username: $username) {
+    badges { displayName category creationDate medal { config { iconGif } } icon }
+  }
+}
+"""
+# The note's section for each badge category, in the order a new section is placed.
+BADGE_SECTIONS = {
+    "COMPETITION": "Competition Medals",
+    "SUBMISSION": "Submission Days",
+    "ANNUAL": "Annual Badges",
+    "DCC": "Daily Medals",
+    "STUDY_PLAN": "Study Plan Medals",
+}
+BADGE_MONTHS = {name: i for i, name in enumerate(
+    ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], 1)}
+BADGE_ID_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789"
+BADGE_LINE_RE = re.compile(r"^- (\d{4}-\d{2}-\d{2}) \[(.+?)\]\(")
+
+
+def badge_section(category):
+    """The note's heading for a badge category; an unknown category gets a readable one."""
+    return BADGE_SECTIONS.get(category) or category.replace("_", " ").title()
+
+
+def badge_label(badge):
+    """The label the note shows: a daily medal is its month `YYYY-MM`, and `Badge` is dropped from annual and
+    submission badges (`Annual Badge 2026` is `Annual 2026`, `1000 Days Badge` is `1000 Days`)."""
+    name = badge["displayName"]
+    category = badge["category"]
+    if category == "DCC":
+        month = BADGE_MONTHS.get(name[:3])
+        if month:
+            date = badge["creationDate"]
+            year = int(date[:4])
+            # A month's medal can be dated the first day of the next month, a December one in the next year.
+            if month > int(date[5:7]):
+                year -= 1
+            return f"{year}-{month:02d}"
+    if category in ("ANNUAL", "SUBMISSION"):
+        return re.sub(r"\s+", " ", re.sub(r"\bBadge\b", "", name)).strip()
+    return name
+
+
+def badge_image_url(badge):
+    """The badge's animated image, or its static icon when it has none, as an absolute URL."""
+    url = ((badge.get("medal") or {}).get("config") or {}).get("iconGif") or badge.get("icon") or ""
+    if url.startswith("/"):
+        url = "https://leetcode.com" + url
+    return url
+
+
+def new_badge_file_id(taken):
+    """A random 12-character id no file in the badge folder has yet."""
+    while True:
+        file_id = "".join(secrets.choice(BADGE_ID_ALPHABET) for _ in range(12))
+        if file_id not in taken:
+            taken.add(file_id)
+            return file_id
+
+
+def parse_badge_sections(body):
+    """The labels each `## <section>` of the note holds: {section: set of labels}."""
+    sections = {}
+    current = None
+    for line in body.split("\n"):
+        heading = re.match(r"^## (.+?)\s*$", line)
+        if heading:
+            current = heading.group(1)
+            sections.setdefault(current, set())
+            continue
+        entry = BADGE_LINE_RE.match(line)
+        if entry and current is not None:
+            sections[current].add(entry.group(2))
+    return sections
+
+
+def insert_badge_line(body, section, date, line):
+    """Insert `line` into `section`, newest first: before the section's first entry older than `date`, else after its
+    last entry. A missing section is added after the known sections that precede it, or at the end."""
+    lines = body.split("\n")
+    start = next((i for i, l in enumerate(lines) if l.rstrip() == f"## {section}"), None)
+    if start is None:
+        order = list(BADGE_SECTIONS.values())
+        later = order[order.index(section) + 1:] if section in order else []
+        before = next((i for i, l in enumerate(lines) if l.startswith("## ") and l[3:].strip() in later), None)
+        block = [f"## {section}", "", line, ""]
+        if before is None:
+            while lines and lines[-1] == "":
+                lines.pop()
+            lines += [""] + block
+        else:
+            lines[before:before] = block
+        return "\n".join(lines)
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("#")), len(lines))
+    last_entry = None
+    for i in range(start + 1, end):
+        entry = BADGE_LINE_RE.match(lines[i])
+        if not entry:
+            continue
+        if entry.group(1) < date:
+            lines.insert(i, line)
+            return "\n".join(lines)
+        last_entry = i
+    if last_entry is None:
+        lines[start + 1:start + 1] = ["", line]
+    else:
+        lines.insert(last_entry + 1, line)
+    return "\n".join(lines)
+
+
+def fetch_badges():
+    data = json.dumps({"query": BADGES_QUERY, "variables": {"username": BADGES_USERNAME}}).encode("utf-8")
+    req = urllib.request.Request(GRAPHQL_URL, data=data, headers={
+        "Content-Type": "application/json",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        "Referer": "https://leetcode.com",
+    })
+    with urllib.request.urlopen(req) as resp:
+        result = json.loads(resp.read().decode("utf-8"))
+    return ((result.get("data") or {}).get("matchedUser") or {}).get("badges") or []
+
+
+def download_badge_image(url, path):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
+    with urllib.request.urlopen(req) as resp:
+        path.write_bytes(resp.read())
+
+
+def sync_badges():
+    """Add each badge the vault's Badges note lacks: download its image under a random id and add one line under its
+    category, newest first. Existing lines are never changed or removed: the note is the record."""
+    print("\nSyncing badges...")
+    if not BADGES_NOTE.exists():
+        print(f"  {BADGES_NOTE} does not exist; skipped")
+        return
+    badges = fetch_badges()
+    content = BADGES_NOTE.read_text(encoding="utf-8")
+    fm_match = re.match(r"^---\n(.*?\n)---\n", content, re.DOTALL)
+    frontmatter, body = (fm_match.group(1), content[fm_match.end():]) if fm_match else (None, content)
+    present = parse_badge_sections(body)
+    BADGES_FILES_DIR.mkdir(parents=True, exist_ok=True)
+    taken = {p.stem for p in BADGES_FILES_DIR.iterdir()}
+    added = 0
+    for badge in sorted(badges, key=lambda b: b["creationDate"]):
+        section = badge_section(badge["category"])
+        label = badge_label(badge)
+        if label in present.get(section, set()):
+            continue
+        url = badge_image_url(badge)
+        if not url:
+            print(f"  {label}: LeetCode gives no image; skipped")
+            continue
+        ext = Path(urllib.parse.urlparse(url).path).suffix.lower() or ".png"
+        filename = new_badge_file_id(taken) + ext
+        download_badge_image(url, BADGES_FILES_DIR / filename)
+        line = f"- {badge['creationDate']} [{label}](<./!!files/Badges/{filename}>)"
+        body = insert_badge_line(body, section, badge["creationDate"], line)
+        present.setdefault(section, set()).add(label)
+        added += 1
+        print(f"  Added: {section}: {label} ({badge['creationDate']})")
+    if added:
+        text = body if frontmatter is None else "---\n" + bump_mtime(frontmatter) + "---\n" + body
+        BADGES_NOTE.write_text(text, encoding="utf-8", newline="\n")
+    print(f"  {added} badges added")
+
+
 SOLVED_STATUS_QUERY = """
 query {
   problemsetQuestionListV2(
@@ -1650,4 +1827,8 @@ def sync_solved_dates():
 
 
 if __name__ == "__main__":
-    main()
+    # `--badges` runs only the badge sync, which needs no sign-in.
+    if "--badges" in sys.argv[1:]:
+        sync_badges()
+    else:
+        main()

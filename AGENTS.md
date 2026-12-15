@@ -5,3 +5,7 @@
 Open issues through the [issue forms](https://github.com/mnaoumov/leetcode/issues/new/choose), not as blank issues.
 
 Filing from the CLI or the API (`gh issue create --body`, or an AI agent filing for you) skips the form, and `gh issue create --template` cannot load an issue form. In that case, open the matching form in [`.github/ISSUE_TEMPLATE/`](https://github.com/mnaoumov/leetcode/tree/HEAD/.github/ISSUE_TEMPLATE), copy every field as a `### <label>` heading in the form's order, and fill in each one. Always state the version you used and your operating system.
+
+## Committing beside work in progress
+
+The owner works on problems by hand, and his work in progress under `src/LeetCode.Problems/` can already be staged, such as a problem folder moved out of `!WIP`. Staging your own files by path is not enough, because a plain `git commit` also takes everything staged before you. Commit with `git commit -m "<message>" -- <your paths>`, which records only those paths and leaves the rest of the index as it was. `git merge` refuses to run while anything is staged, so land a branch whose base is still the tip of `main` with `git commit-tree "<branch>^{tree}" -p main -p <branch>` and `git update-ref refs/heads/main <commit> <old main>`, which never touches the index.

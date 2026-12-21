@@ -120,7 +120,47 @@ class BackfillDailyTests(unittest.TestCase):
         self.assertIn("dailyProblemUtcDate:\n  - 2025-03-04\n  - 2025-05-06\n  - 2026-01-02\n", fm)
 
 
-def badge(category, date, name, gif="https://assets.leetcode.com/x/b.gif", icon=None):
+class SyncSolvedDatesTests(unittest.TestCase):
+    def run_sync(self, frontmatter, date="2025-03-04"):
+        with tempfile.TemporaryDirectory() as tmp:
+            problems_dir = Path(tmp)
+            (problems_dir / "00").mkdir()
+            note = problems_dir / "00" / "0007 Reverse Integer.md"
+            note.write_text("---\n" + frontmatter + "---\n\n# 0007 Reverse Integer\n", encoding="utf-8")
+            cache = problems_dir / "solved.json"
+            cache.write_text('{"reverse-integer": "%s"}' % date, encoding="utf-8")
+            with mock.patch.object(scrape, "PROBLEMS_DIR", problems_dir), \
+                    mock.patch.object(scrape, "SOLVED_CACHE_FILE", cache), \
+                    mock.patch.object(scrape, "fetch_solved_slugs", return_value={7: "reverse-integer"}), \
+                    mock.patch.object(scrape.time, "sleep"), \
+                    mock.patch("builtins.print"):
+                scrape.sync_solved_dates()
+            text = note.read_text(encoding="utf-8")
+        return text.split("---\n")[1]
+
+    def test_missing_date_is_written_after_source(self):
+        fm = self.run_sync("title: x\nsource: y\nmtime: old\n")
+        self.assertTrue(fm.startswith("title: x\nsource: y\nsolutionDate: 2025-03-04\n"))
+
+    def test_plain_date_already_present_is_left_alone(self):
+        original = "title: x\nsolutionDate: 2025-03-04\nmtime: old\n"
+        self.assertEqual(self.run_sync(original), original)
+
+    def test_list_holding_the_date_gets_no_second_key(self):
+        original = "title: x\nsolutionDate:\n  - 2024-01-02\n  - 2025-03-04\nmtime: old\n"
+        self.assertEqual(self.run_sync(original), original)
+
+    def test_list_without_the_date_is_reported_not_duplicated(self):
+        original = "title: x\nsolutionDate:\n  - 2024-01-02\n  - 2024-05-06\nmtime: old\n"
+        self.assertEqual(self.run_sync(original), original)
+
+    def test_empty_key_is_filled_in_place(self):
+        fm = self.run_sync("title: x\nsolutionDate:\nsource: y\nmtime: old\n")
+        self.assertTrue(fm.startswith("title: x\nsolutionDate: 2025-03-04\nsource: y\n"))
+        self.assertEqual(fm.count("solutionDate"), 1)
+
+
+def badge(category, date, name,gif="https://assets.leetcode.com/x/b.gif", icon=None):
     return {"category": category, "creationDate": date, "displayName": name,
             "medal": {"config": {"iconGif": gif}} if gif else None, "icon": icon}
 

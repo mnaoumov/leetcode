@@ -1804,13 +1804,17 @@ def sync_solved_dates():
         if not fm_match:
             continue
         frontmatter = fm_match.group(1)
-        current = re.search(r"^solutionDate: (.+)$", frontmatter, re.MULTILINE)
+        # The note may hold `solutionDate` as a plain date or as a list of them; either way it is one key, so it
+        # is read and set through the property helpers, never matched as a single line and appended beside.
+        current = read_property(frontmatter, "solutionDate")
         if current:
-            if current.group(1).strip('"') != date:
-                mismatched.append((f.name, current.group(1), date))
+            if date not in current:
+                mismatched.append((f.name, ", ".join(current), date))
             continue
 
-        if re.search(r"^source: .+\n", frontmatter, re.MULTILINE):
+        if _property_re("solutionDate").search(frontmatter):
+            frontmatter = write_property(frontmatter, "solutionDate", [date])
+        elif re.search(r"^source: .+\n", frontmatter, re.MULTILINE):
             frontmatter = re.sub(r"^(source: .+\n)", rf"\g<1>solutionDate: {date}\n", frontmatter, count=1, flags=re.MULTILINE)
         else:
             frontmatter += f"solutionDate: {date}\n"

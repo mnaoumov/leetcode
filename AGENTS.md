@@ -9,3 +9,7 @@ Filing from the CLI or the API (`gh issue create --body`, or an AI agent filing 
 ## Committing beside work in progress
 
 The owner works on problems by hand, and his work in progress under `src/LeetCode.Problems/` can already be staged, such as a problem folder moved out of `!WIP`. Staging your own files by path is not enough, because a plain `git commit` also takes everything staged before you. Commit with `git commit -m "<message>" -- <your paths>`, which records only those paths and leaves the rest of the index as it was. `git merge` refuses to run while anything is staged, so land a branch whose base is still the tip of `main` with `git commit-tree "<branch>^{tree}" -p main -p <branch>` and `git update-ref refs/heads/main <commit> <old main>`, which never touches the index.
+
+## Writing note properties from the scraper
+
+`tools/leetcode-scraper/scrape.py` edits the frontmatter of existing vault notes, where a property may hold one value (`name: value`) or a list (`name:` followed by `  - value` lines). Read and set a property only through `read_property` and `write_property`, which handle both shapes. A regex such as `^name: (.+)$` misses the list shape, and inserting a line after it adds a second key, which makes the whole frontmatter invalid for Obsidian. Run the scraper's tests with `python -m unittest` in its folder.

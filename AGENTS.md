@@ -13,3 +13,7 @@ The owner works on problems by hand, and his work in progress under `src/LeetCod
 ## Writing note properties from the scraper
 
 `tools/leetcode-scraper/scrape.py` edits the frontmatter of existing vault notes, where a property may hold one value (`name: value`) or a list (`name:` followed by `  - value` lines). Read and set a property only through `read_property` and `write_property`, which handle both shapes. A regex such as `^name: (.+)$` misses the list shape, and inserting a line after it adds a second key, which makes the whole frontmatter invalid for Obsidian. Run the scraper's tests with `python -m unittest` in its folder.
+
+## Building every problem
+
+A plain `dotnet build` uses the `WIP` configuration (`Directory.Build.rsp`), which compiles only `src/LeetCode.Problems/!WIP`, and no CI builds this repo. So after any change that can break committed problems, such as raising a rule's severity in `.editorconfig`, build every problem with `dotnet build src/LeetCode.Problems/LeetCode.Problems.csproj -c Full` and fix what it reports. Build from a clean `git worktree` of your commit when the owner has work in progress, so his uncommitted files do not change the result.

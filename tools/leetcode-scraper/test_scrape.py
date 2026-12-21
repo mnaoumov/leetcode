@@ -1,5 +1,7 @@
 """Tests for the scraper's frontmatter property handling. Run with `python -m unittest` in this folder."""
 
+import os
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -79,6 +81,31 @@ class GenerateProblemMarkdownTests(unittest.TestCase):
     def test_free_problem_writes_no_keyword(self):
         md = scrape.generate_problem_markdown({**self.DETAIL, "isPaidOnly": False})
         self.assertNotIn("keyword", md)
+
+
+class ContestResultLinkTests(unittest.TestCase):
+    def result_targets(self):
+        problems = [
+            {"number": "1", "title": "Two Sum", "credit": 3, "question_id": 1},
+            {"number": "2", "title": "Add Two Numbers", "credit": 4, "question_id": 2},
+        ]
+        md = scrape.generate_contest_markdown("Weekly Contest 1", "weekly-contest-1", "2026-12-06", problems,
+                                              my_ranking={"my_rank": None, "my_solved": [1]})
+        return re.findall(r'My result: "\[([^\]]+)\]\(<([^>]+)>\)"', md)
+
+    def test_results_link_the_tag_notes_two_folders_up(self):
+        self.assertEqual(self.result_targets(), [("Solved", "../../Tags/Solved.md"),
+                                                 ("Did not solve", "../../Tags/Did not solve.md")])
+
+    def test_result_links_resolve_from_every_contest_folder(self):
+        for contest_dir in (scrape.WEEKLY_DIR, scrape.BIWEEKLY_DIR):
+            for result, target in self.result_targets():
+                resolved = Path(os.path.normpath(contest_dir / target))
+                self.assertEqual(resolved, scrape.LEETCODE_DIR / "Tags" / f"{result}.md")
+
+    def test_backfill_writes_the_same_link_as_a_new_note(self):
+        self.assertEqual(scrape.contest_result_link("Did not solve", "Did not solve"),
+                         '"[Did not solve](<../../Tags/Did not solve.md>)"')
 
 
 class BackfillDailyTests(unittest.TestCase):

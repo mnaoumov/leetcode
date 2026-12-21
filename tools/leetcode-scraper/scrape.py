@@ -39,6 +39,8 @@ BIWEEKLY_CONTEST_PREFIX = 20
 # Contest fields waiting for the logged-in ranking; the vault keeps its tag notes in !Tags.
 NA_MARKER = '"[NA](<../../../../!Tags/NA.md>)"'
 LEGACY_NA_MARKER = '"[NA](<../../../../Tags/NA.md>)"'
+# A contest note lives in Contests/<series>/, so the result tag notes are two folders up, under Tags/.
+CONTEST_TAGS_PATH = "../../Tags"
 
 GRAPHQL_URL = "https://leetcode.com/graphql"
 
@@ -737,6 +739,11 @@ def format_finish_time(finish_timestamp, start_timestamp):
     return f"{hours}:{minutes:02d}:{seconds:02d}"
 
 
+def contest_result_link(result, tag):
+    """Return a contest note's quoted "My result" link to a result tag note (Solved or Did not solve)."""
+    return f'"[{result}](<{CONTEST_TAGS_PATH}/{tag}.md>)"'
+
+
 def generate_contest_markdown(contest_title, contest_slug, contest_date, problems_info,
                               my_ranking=None, participants=None, contest_start_time=None):
     """Generate Obsidian markdown for a contest."""
@@ -787,9 +794,9 @@ def generate_contest_markdown(contest_title, contest_slug, contest_date, problem
                     result = f"Solved ({solve_time})"
             else:
                 result = "Solved"
-            result_str = f'"[{result}](<../Solved.md>)"'
+            result_str = contest_result_link(result, "Solved")
         else:
-            result_str = '"[Did not solve](<../Did not solve.md>)"'
+            result_str = contest_result_link("Did not solve", "Did not solve")
 
         lines.append(f"  - Problem Index: {idx}")
         lines.append(f'    Problem: "[{padded} {title}](<{problem_link(padded, title)}>)"')
@@ -1234,11 +1241,11 @@ def backfill_contest_results(all_contests):
                         result = f"Solved ({solve_time} + {penalty} min penalty)"
                     else:
                         result = f"Solved ({solve_time})"
-                    expected_results[idx + 1] = f'"[{result}](<../Solved.md>)"'
+                    expected_results[idx + 1] = contest_result_link(result, "Solved")
                 else:
-                    expected_results[idx + 1] = '"[Did not solve](<../Did not solve.md>)"'
+                    expected_results[idx + 1] = contest_result_link("Did not solve", "Did not solve")
             else:
-                expected_results[idx + 1] = '"[Did not solve](<../Did not solve.md>)"'
+                expected_results[idx + 1] = contest_result_link("Did not solve", "Did not solve")
 
         # Read current content and rebuild the frontmatter
         content = filepath.read_text(encoding="utf-8")

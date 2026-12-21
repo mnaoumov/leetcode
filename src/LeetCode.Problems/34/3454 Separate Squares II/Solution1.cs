@@ -106,7 +106,10 @@ public class Solution1 : ISolution
 
         private void Update(int l, int r, int delta, int v, int vl, int vr)
         {
-            if (vl > r || vr < l) return;
+            if (vl > r || vr < l)
+            {
+                return;
+            }
 
             if (l <= vl && vr <= r)
             {

@@ -8,7 +8,7 @@ Filing from the CLI or the API (`gh issue create --body`, or an AI agent filing 
 
 ## Committing beside work in progress
 
-The owner works on problems by hand, and his work in progress under `src/LeetCode.Problems/` can already be staged, such as a problem folder moved out of `!WIP`. Staging your own files by path is not enough, because a plain `git commit` also takes everything staged before you. Commit with `git commit -m "<message>" -- <your paths>`, which records only those paths and leaves the rest of the index as it was. `git merge` refuses to run while anything is staged, so land a branch whose base is still the tip of `main` with `git commit-tree "<branch>^{tree}" -p main -p <branch>` and `git update-ref refs/heads/main <commit> <old main>`, which never touches the index.
+The owner works on problems by hand, and his work in progress under `src/LeetCode.Problems/` can already be staged, such as a problem folder moved out of `!WIP`. Staging your own files by path is not enough, because a plain `git commit` also takes everything staged before you. Commit with `git commit -m "<message>" -- <your paths>`, which records only those paths and leaves the rest of the index as it was. `git merge` refuses to run while anything is staged, so land a branch whose base is still the tip of `main` with `git commit-tree "<branch>^{tree}" -p main -p <branch>` and `git update-ref refs/heads/main <commit> <old main>`, which never touches the index. Because it never touches the index or the working tree, a checked-out `main` then shows every landed path as a staged change back to its old content. Restore only those paths with `git checkout HEAD -- <landed paths>`, which leaves the owner's staged work alone.
 
 ## Writing note properties from the scraper
 

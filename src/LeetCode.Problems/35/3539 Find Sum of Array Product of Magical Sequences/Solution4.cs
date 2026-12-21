@@ -108,7 +108,10 @@ public class Solution4 : ISolution
 
         public static ModNumber operator /(ModNumber a, ModNumber b)
         {
-            if (b == 0) throw new DivideByZeroException();
+            if (b == 0)
+            {
+                throw new DivideByZeroException();
+            }
             var inverse = Pow(b, Modulo - 2);
             return a * inverse;
         }

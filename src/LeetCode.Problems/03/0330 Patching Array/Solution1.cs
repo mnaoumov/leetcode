@@ -18,7 +18,10 @@ public class Solution1 : ISolution
             }
 
             firstMissing += num;
-            if (firstMissing > n) return ans;
+            if (firstMissing > n)
+            {
+                return ans;
+            }
         }
 
         return 0;

@@ -766,8 +766,8 @@ def generate_contest_markdown(contest_title, contest_slug, contest_date, problem
 
     lines = []
     lines.append("---")
-    lines.append(f"created: {timestamp}")
-    lines.append(f"updated: {timestamp}")
+    lines.append(f"ctime: {timestamp}")
+    lines.append(f"mtime: {timestamp}")
     lines.append(f"title: {contest_title}")
     lines.append(f"source: https://leetcode.com/contest/{contest_slug}/")
     lines.append(f"Date: {date_link}")

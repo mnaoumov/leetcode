@@ -1,7 +1,7 @@
 {
   "name": "leetcode",
   "private": true,
-  "type": "module",
+  "type": "commonjs",
   "scripts": {
     "check:dependencies": "jiti scripts/check-dependencies.ts"
   },

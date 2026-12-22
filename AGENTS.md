@@ -17,3 +17,7 @@ The owner works on problems by hand, and his work in progress under `src/LeetCod
 ## Building every problem
 
 A plain `dotnet build` uses the `WIP` configuration (`Directory.Build.rsp`), which compiles only `src/LeetCode.Problems/!WIP`, and no CI builds this repo. So after any change that can break committed problems, such as raising a rule's severity in `.editorconfig`, build every problem with `dotnet build src/LeetCode.Problems/LeetCode.Problems.csproj -c Full` and fix what it reports. Build from a clean `git worktree` of your commit when the owner has work in progress, so his uncommitted files do not change the result.
+
+## Keeping the repository's JavaScript CommonJS
+
+Every `.js` file in the repository, the problems' solutions, test cases and tests and the framework's test fixtures, is a CommonJS module that the JavaScript runner loads with `require()`. So the root `package.json` declares `"type": "commonjs"`. With `"type": "module"` Node loads those files as ES modules, where `module.exports = ...` is silently lost and `require()` returns an empty namespace: every JavaScript problem then fails with `test is not a function`, and a test case's `timeoutInMilliseconds` reads as the default. The root tooling (`scripts/*.ts`) runs through `jiti`, which does not need `"type": "module"`. After a change to any `package.json`, run `dotnet test tests/LeetCode.Framework.Tests --filter FullyQualifiedName~JavaScript`.

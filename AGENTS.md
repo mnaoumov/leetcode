@@ -12,7 +12,7 @@ The owner works on problems by hand, and his work in progress under `src/LeetCod
 
 ## Writing note properties from the scraper
 
-`tools/leetcode-scraper/scrape.py` edits the frontmatter of existing vault notes, where a property may hold one value (`name: value`) or a list (`name:` followed by `  - value` lines). Read and set a property only through `read_property` and `write_property`, which handle both shapes. A regex such as `^name: (.+)$` misses the list shape, and inserting a line after it adds a second key, which makes the whole frontmatter invalid for Obsidian. Run the scraper's tests with `python -m unittest` in its folder.
+`tools/leetcode-scraper/scrape.py` edits the frontmatter of existing vault notes, where a property may hold one value (`name: value`) or a list (`name:` followed by `  - value` lines). Read and set a property only through `read_property` and `write_property`, which handle both shapes. A regex such as `^name: (.+)$` misses the list shape, and inserting a line after it adds a second key, which makes the whole frontmatter invalid for Obsidian. Run the scraper's tests with `uv run python -m unittest` in its folder: a bare `python` is not on this machine's PATH.
 
 ## Building every problem
 

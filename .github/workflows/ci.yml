@@ -6,7 +6,7 @@ name: CI
 # src/LeetCode.Problems/!WIP, so a local build never compiles the committed problems. This job builds them in the
 # Full configuration, where EnforceCodeStyleInBuild makes a style rule raised to an error fail the build.
 #
-# It runs on Windows because the framework does: Bash problems run through bash.exe and SQL problems through
+# It runs on Windows because the framework does: Bash problems run through WSL's bash.exe and SQL problems through
 # SQL Server LocalDB. The JavaScript problems need Node.js, whose packages the framework's build restores with npm ci.
 # The problems' own tests are not run: there are thousands of them, and the build is what catches a broken problem.
 #
@@ -53,8 +53,9 @@ jobs:
       - name: Build every problem
         run: dotnet build src/LeetCode.Problems/LeetCode.Problems.csproj -c Full
 
+      # The Bash tests are left out: bash.exe is WSL, and the runner image has WSL with no Linux distribution installed.
       - name: Test the framework
-        run: dotnet test tests/LeetCode.Framework.Tests/LeetCode.Framework.Tests.csproj
+        run: dotnet test tests/LeetCode.Framework.Tests/LeetCode.Framework.Tests.csproj --filter "TestCategory!=Bash"
 
       - name: Test the tools
         run: dotnet test tests/LeetCodeExporter.Tests/LeetCodeExporter.Tests.csproj

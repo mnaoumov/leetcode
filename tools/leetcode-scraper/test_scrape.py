@@ -108,6 +108,16 @@ class ContestResultLinkTests(unittest.TestCase):
                          '"[Did not solve](<../../Tags/Did not solve.md>)"')
 
 
+class ContestFrontmatterTests(unittest.TestCase):
+    def test_contest_note_stores_its_times_as_ctime_and_mtime(self):
+        md = scrape.generate_contest_markdown("Weekly Contest 1", "weekly-contest-1", "2026-12-06", [])
+        frontmatter = md.split("---\n")[1]
+        keys = re.findall(r"^([^\s:][^:]*):", frontmatter, re.MULTILINE)
+        self.assertEqual(keys[:3], ["ctime", "mtime", "title"])
+        self.assertNotIn("created", keys)
+        self.assertNotIn("updated", keys)
+
+
 class BackfillDailyTests(unittest.TestCase):
     def run_backfill(self, frontmatter, daily_dates):
         with tempfile.TemporaryDirectory() as tmp:

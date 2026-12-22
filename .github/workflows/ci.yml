@@ -1,0 +1,60 @@
+name: CI
+
+# Builds every problem and runs the framework and tool tests on every push and pull request.
+#
+# A plain `dotnet build` uses the WIP configuration (Directory.Build.rsp), which compiles only
+# src/LeetCode.Problems/!WIP, so a local build never compiles the committed problems. This job builds them in the
+# Full configuration, where EnforceCodeStyleInBuild makes a style rule raised to an error fail the build.
+#
+# It runs on Windows because the framework does: Bash problems run through bash.exe and SQL problems through
+# SQL Server LocalDB. The JavaScript problems need Node.js, whose packages the framework's build restores with npm ci.
+# The problems' own tests are not run: there are thousands of them, and the build is what catches a broken problem.
+#
+# Every action is pinned to a full commit SHA, with its version in a comment, and the runner to a fixed image.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          # The SDK this repo is built with locally, and the runtime its net10.0 test projects run on.
+          dotnet-version: |
+            10.0.x
+            11.0.x
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+
+      - name: Build every problem
+        run: dotnet build src/LeetCode.Problems/LeetCode.Problems.csproj -c Full
+
+      - name: Test the framework
+        run: dotnet test tests/LeetCode.Framework.Tests/LeetCode.Framework.Tests.csproj
+
+      - name: Test the tools
+        run: dotnet test tests/LeetCodeExporter.Tests/LeetCodeExporter.Tests.csproj

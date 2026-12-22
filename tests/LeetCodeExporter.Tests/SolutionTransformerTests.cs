@@ -2,6 +2,8 @@ using LeetCodeExporter;
 
 namespace LeetCodeExporter.Tests;
 
+// The transformer writes LF, as LeetCode does, but a raw string literal takes the line endings of this file,
+// which is checked out with CRLF wherever git converts line endings, so each expected text is compared as LF.
 public class SolutionTransformerTests
 {
     [Test]
@@ -35,7 +37,7 @@ public class SolutionTransformerTests
 
             """;
 
-        Assert.That(SolutionTransformer.Transform(input), Is.EqualTo(expected));
+        Assert.That(SolutionTransformer.Transform(input), Is.EqualTo(expected.ReplaceLineEndings("\n")));
     }
 
     [Test]
@@ -72,7 +74,7 @@ public class SolutionTransformerTests
 
             """;
 
-        Assert.That(SolutionTransformer.Transform(input), Is.EqualTo(expected));
+        Assert.That(SolutionTransformer.Transform(input), Is.EqualTo(expected.ReplaceLineEndings("\n")));
     }
 
     [Test]
@@ -105,7 +107,7 @@ public class SolutionTransformerTests
 
             """;
 
-        Assert.That(SolutionTransformer.Transform(input), Is.EqualTo(expected));
+        Assert.That(SolutionTransformer.Transform(input), Is.EqualTo(expected.ReplaceLineEndings("\n")));
     }
 
     [Test]
@@ -148,7 +150,7 @@ public class SolutionTransformerTests
 
             """;
 
-        Assert.That(SolutionTransformer.Transform(input), Is.EqualTo(expected));
+        Assert.That(SolutionTransformer.Transform(input), Is.EqualTo(expected.ReplaceLineEndings("\n")));
     }
 
     [Test]
@@ -177,7 +179,7 @@ public class SolutionTransformerTests
 
             """;
 
-        Assert.That(SolutionTransformer.Transform(input), Is.EqualTo(expected));
+        Assert.That(SolutionTransformer.Transform(input), Is.EqualTo(expected.ReplaceLineEndings("\n")));
     }
 
     [Test]
@@ -222,7 +224,7 @@ public class SolutionTransformerTests
 
             """;
 
-        Assert.That(SolutionTransformer.Transform(input), Is.EqualTo(expected));
+        Assert.That(SolutionTransformer.Transform(input), Is.EqualTo(expected.ReplaceLineEndings("\n")));
     }
 
     [Test]
@@ -254,7 +256,7 @@ public class SolutionTransformerTests
 
             """;
 
-        Assert.That(SolutionTransformer.Transform(input), Is.EqualTo(expected));
+        Assert.That(SolutionTransformer.Transform(input), Is.EqualTo(expected.ReplaceLineEndings("\n")));
     }
 
     [Test]
@@ -288,6 +290,6 @@ public class SolutionTransformerTests
 
             """;
 
-        Assert.That(SolutionTransformer.Transform(input), Is.EqualTo(expected));
+        Assert.That(SolutionTransformer.Transform(input), Is.EqualTo(expected.ReplaceLineEndings("\n")));
     }
 }

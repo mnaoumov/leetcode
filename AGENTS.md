@@ -16,7 +16,7 @@ The owner works on problems by hand, and his work in progress under `src/LeetCod
 
 ## Building every problem
 
-A plain `dotnet build` uses the `WIP` configuration (`Directory.Build.rsp`), which compiles only `src/LeetCode.Problems/!WIP`, and no CI builds this repo. So after any change that can break committed problems, such as raising a rule's severity in `.editorconfig`, build every problem with `dotnet build src/LeetCode.Problems/LeetCode.Problems.csproj -c Full` and fix what it reports. Build from a clean `git worktree` of your commit when the owner has work in progress, so his uncommitted files do not change the result.
+A plain `dotnet build` uses the `WIP` configuration (`Directory.Build.rsp`), which compiles only `src/LeetCode.Problems/!WIP`. The `CI` workflow (`.github/workflows/ci.yml`) builds `-c Full` and runs the `tests/` projects on every push and pull request, on Windows because the framework runs Bash problems through `bash.exe` and SQL problems through LocalDB; it does not run the problems' own tests. Still, after any change that can break committed problems, such as raising a rule's severity in `.editorconfig`, build every problem with `dotnet build src/LeetCode.Problems/LeetCode.Problems.csproj -c Full` and fix what it reports. Build from a clean `git worktree` of your commit when the owner has work in progress, so his uncommitted files do not change the result. After a push, wait for that workflow's run.
 
 ## Keeping the repository's JavaScript CommonJS
 

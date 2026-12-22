@@ -45,6 +45,8 @@ All [my LeetCode](https://leetcode.com/mnaoumov/) tasks solved
 1. `WIP`, the default, compiles only `!WIP`, so builds and test runs stay fast.
 2. `Full` compiles every problem: `dotnet build -c Full`, `dotnet test -c Full`.
 
+The `CI` workflow builds every problem in `Full` and runs the tests of the framework and the tools on every push and pull request.
+
 The JavaScript problems run on Node.js, so `node` and `npm` must be on `PATH`: the first build runs `npm ci` in `src/LeetCode.Framework/JavaScript` to restore `node_modules`, which is not committed.
 
 `npm ci` at the root, then `npm run check:dependencies`, checks every npm package of the repository, the nested JavaScript one included: it fails on any `npm audit` advisory and on any `npm warn` line of an install. A finding with no fix yet goes in `dependency-check-exceptions.json`, with a reason and an expiry date. It needs the network.

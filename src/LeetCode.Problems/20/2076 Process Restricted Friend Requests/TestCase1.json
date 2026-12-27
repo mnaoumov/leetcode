@@ -1,0 +1,7 @@
+{
+  "$schema": "../../testcase.schema.json",
+  "n": 3,
+  "restrictions": [[0, 1]],
+  "requests": [[0, 2], [2, 1]],
+  "output": [true, false]
+}

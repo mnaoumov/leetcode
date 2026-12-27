@@ -1,0 +1,7 @@
+{
+  "$schema": "../../testcase.schema.json",
+  "s": "fooleetbar",
+  "sub": "f00l",
+  "mappings": [["o", "0"]],
+  "output": false
+}

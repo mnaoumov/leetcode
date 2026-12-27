@@ -1,0 +1,7 @@
+{
+  "$schema": "../../testcase.schema.json",
+  "s": "Fool33tbaR",
+  "sub": "leetd",
+  "mappings": [["e", "3"], ["t", "7"], ["t", "8"], ["d", "b"], ["p", "b"]],
+  "output": true
+}

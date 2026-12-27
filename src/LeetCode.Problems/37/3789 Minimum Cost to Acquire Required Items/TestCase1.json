@@ -1,0 +1,9 @@
+{
+  "$schema": "../../testcase.schema.json",
+  "cost1": 3,
+  "cost2": 2,
+  "costBoth": 1,
+  "need1": 3,
+  "need2": 2,
+  "output": 3
+}

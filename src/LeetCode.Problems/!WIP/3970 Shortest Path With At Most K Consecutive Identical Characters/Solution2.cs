@@ -1,8 +1,6 @@
 namespace LeetCode.Problems._3970_Shortest_Path_With_At_Most_K_Consecutive_Identical_Characters;
 
-/// <summary>
-/// https://leetcode.com/problems/shortest-path-with-at-most-k-consecutive-identical-characters/submissions/2185133212/
-/// </summary>
+/// <seealso href="https://leetcode.com/problems/shortest-path-with-at-most-k-consecutive-identical-characters/submissions/2185133212/">Submission</seealso>
 [UsedImplicitly]
 [SkipSolution(SkipSolutionReason.TimeLimitExceeded)]
 public class Solution2 : ISolution
@@ -68,5 +66,5 @@ public class Solution2 : ISolution
         return ans;
     }
 
-    private record Edge(int U, int V, int Weight);
+    private sealed record Edge(int U, int V, int Weight);
 }

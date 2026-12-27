@@ -1,8 +1,6 @@
 namespace LeetCode.Problems._3501_Maximize_Active_Section_with_Trade_II;
 
-/// <summary>
-/// TODO url
-/// </summary>
+/// <seealso href="TODO url">Submission</seealso>
 [UsedImplicitly]
 [SkipSolution(SkipSolutionReason.NotImplemented)]
 public class Solution1 : ISolution
@@ -35,5 +33,5 @@ public class Solution1 : ISolution
         return queries.Select(_ => 0).ToArray();
     }
 
-    private record SectionBlock(int EndIndex, int Length, bool IsActive);
+    private sealed record SectionBlock(int EndIndex, int Length, bool IsActive);
 }

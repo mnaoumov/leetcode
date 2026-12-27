@@ -1,0 +1,6 @@
+{
+  "$schema": "../../testcase.schema.json",
+  "s": "iloveleetcode",
+  "words": ["i", "love", "leetcode", "apples"],
+  "output": true
+}

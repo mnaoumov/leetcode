@@ -1,0 +1,6 @@
+{
+  "$schema": "../../testcase.schema.json",
+  "s": "aab",
+  "t": "aba",
+  "output": false
+}

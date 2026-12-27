@@ -1,0 +1,5 @@
+{
+  "$schema": "../../testcase.schema.json",
+  "grid": [[0,1,1],[1,1,1],[1,0,1],[1,1,1]],
+  "output": 1
+}

@@ -5,43 +5,45 @@
 // ReSharper disable UnusedType.Local
 // ReSharper disable UnusedMember.Global
 
+using System.Numerics;
+
 namespace LeetCode.Templates;
 
 public static class DijkstraShortestPathTemplate
 {
-    public sealed class EdgeWeightedGraph<T> where T : notnull
+    public sealed class EdgeWeightedGraph<TNode, TWeight> where TNode : notnull where TWeight : INumber<TWeight>, IMinMaxValue<TWeight>
     {
-        private static readonly List<Edge<T>> NoEdges = [];
-        private readonly Dictionary<T, List<Edge<T>>> _adjacentEdges = new();
+        private static readonly List<Edge<TNode, TWeight>> NoEdges = [];
+        private readonly Dictionary<TNode, List<Edge<TNode, TWeight>>> _adjacentEdges = new();
 
-        public void AddEdge(Edge<T> edge)
+        public void AddEdge(Edge<TNode, TWeight> edge)
         {
             AddNode(edge.From);
             AddNode(edge.To);
             _adjacentEdges[edge.From].Add(edge);
         }
 
-        public void AddUndirectedEdge(T node1, T node2, double weight)
+        public void AddUndirectedEdge(TNode node1, TNode node2, TWeight weight)
         {
-            AddEdge(new Edge<T>(node1, node2, weight));
-            AddEdge(new Edge<T>(node2, node1, weight));
+            AddEdge(new Edge<TNode, TWeight>(node1, node2, weight));
+            AddEdge(new Edge<TNode, TWeight>(node2, node1, weight));
         }
 
-        public void AddNode(T node) => _adjacentEdges.TryAdd(node, []);
+        public void AddNode(TNode node) => _adjacentEdges.TryAdd(node, []);
 
-        public IReadOnlyList<Edge<T>> AdjacentEdges(T node) => _adjacentEdges.GetValueOrDefault(node, NoEdges);
+        public IReadOnlyList<Edge<TNode, TWeight>> AdjacentEdges(TNode node) => _adjacentEdges.GetValueOrDefault(node, NoEdges);
     }
 
-    public sealed class DijkstraShortestPath<T> where T : notnull
+    public sealed class DijkstraShortestPath<TNode, TWeight> where TNode : notnull where TWeight : INumber<TWeight>, IMinMaxValue<TWeight>
     {
-        private readonly Dictionary<T, double> _distances = new();
+        private readonly Dictionary<TNode, TWeight> _distances = new();
 
-        public DijkstraShortestPath(EdgeWeightedGraph<T> graph, T source)
+        public DijkstraShortestPath(EdgeWeightedGraph<TNode, TWeight> graph, TNode source)
         {
-            _distances[source] = 0;
-            var marked = new HashSet<T>();
-            var unmarked = new PriorityQueue<T, double>();
-            unmarked.Enqueue(source, 0);
+            _distances[source] = TWeight.Zero;
+            var marked = new HashSet<TNode>();
+            var unmarked = new PriorityQueue<TNode, TWeight>();
+            unmarked.Enqueue(source, TWeight.Zero);
 
             while (unmarked.Count > 0)
             {
@@ -74,8 +76,8 @@ public static class DijkstraShortestPathTemplate
             }
         }
 
-        public double DistanceTo(T target) => _distances.GetValueOrDefault(target, double.PositiveInfinity);
+        public TWeight DistanceTo(TNode target) => _distances.GetValueOrDefault(target, TWeight.MaxValue);
     }
 
-    public sealed record Edge<T>(T From, T To, double Weight);
+    public sealed record Edge<TNode, TWeight>(TNode From, TNode To, TWeight Weight);
 }

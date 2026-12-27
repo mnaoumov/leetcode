@@ -7,12 +7,12 @@ public class PrimMinimumSpanningTreeTests
     [Test]
     public void Weight_PicksCheapestEdges()
     {
-        var graph = new EdgeWeightedGraph<int>();
+        var graph = new EdgeWeightedGraph<int, int>();
         graph.AddEdge(1, 2, 5);
         graph.AddEdge(1, 3, 6);
         graph.AddEdge(2, 3, 1);
 
-        var mst = new PrimMinimumSpanningTree<int>(graph);
+        var mst = new PrimMinimumSpanningTree<int, int>(graph);
         Assert.That(mst.Weight, Is.EqualTo(6));
         Assert.That(mst.Edges, Has.Count.EqualTo(2));
         Assert.That(mst.IsConnected, Is.True);
@@ -22,7 +22,7 @@ public class PrimMinimumSpanningTreeTests
     public void IsConnected_IsolatedNode_IsFalse()
     {
         // 1135 Connecting Cities: city 3 has no connection, so it never appears on an edge.
-        var graph = new EdgeWeightedGraph<int>();
+        var graph = new EdgeWeightedGraph<int, int>();
 
         for (var city = 1; city <= 3; city++)
         {
@@ -31,14 +31,14 @@ public class PrimMinimumSpanningTreeTests
 
         graph.AddEdge(1, 2, 4);
 
-        var mst = new PrimMinimumSpanningTree<int>(graph);
+        var mst = new PrimMinimumSpanningTree<int, int>(graph);
         Assert.That(mst.IsConnected, Is.False);
     }
 
     [Test]
     public void EmptyGraph()
     {
-        var mst = new PrimMinimumSpanningTree<int>(new EdgeWeightedGraph<int>());
+        var mst = new PrimMinimumSpanningTree<int, int>(new EdgeWeightedGraph<int, int>());
         Assert.That(mst.Weight, Is.EqualTo(0));
         Assert.That(mst.IsConnected, Is.True);
     }
@@ -46,12 +46,12 @@ public class PrimMinimumSpanningTreeTests
     [Test]
     public void SelfLoopsAndParallelEdges()
     {
-        var graph = new EdgeWeightedGraph<string>();
+        var graph = new EdgeWeightedGraph<string, int>();
         graph.AddEdge("a", "a", 0);
         graph.AddEdge("a", "b", 3);
         graph.AddEdge("a", "b", 2);
 
-        var mst = new PrimMinimumSpanningTree<string>(graph);
+        var mst = new PrimMinimumSpanningTree<string, int>(graph);
         Assert.That(mst.Weight, Is.EqualTo(2));
     }
 
@@ -63,7 +63,7 @@ public class PrimMinimumSpanningTreeTests
         for (var iteration = 0; iteration < 50; iteration++)
         {
             const int n = 12;
-            var graph = new EdgeWeightedGraph<int>();
+            var graph = new EdgeWeightedGraph<int, int>();
             var edges = new List<(int From, int To, int Weight)>();
 
             for (var node = 1; node < n; node++)
@@ -99,7 +99,7 @@ public class PrimMinimumSpanningTreeTests
                 expected += weight;
             }
 
-            var mst = new PrimMinimumSpanningTree<int>(graph);
+            var mst = new PrimMinimumSpanningTree<int, int>(graph);
             Assert.That(mst.Weight, Is.EqualTo(expected));
             Assert.That(mst.IsConnected, Is.True);
             continue;

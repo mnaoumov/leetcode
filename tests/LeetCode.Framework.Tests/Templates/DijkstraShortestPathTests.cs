@@ -40,24 +40,24 @@ public class DijkstraShortestPathTests
     }
 
     [Test]
-    public void ShortestPath_DisconnectedNode_ReturnsInfinity()
+    public void ShortestPath_DisconnectedNode_ReturnsMaxValue()
     {
         var graph = new EdgeWeightedGraph<int, int>();
         graph.AddUndirectedEdge(1, 2, 5);
         graph.AddNode(3);
 
         var sp = new DijkstraShortestPath<int, int>(graph, 1);
-        Assert.That(sp.DistanceTo(3), Is.EqualTo(double.PositiveInfinity));
+        Assert.That(sp.DistanceTo(3), Is.EqualTo(int.MaxValue));
     }
 
     [Test]
-    public void ShortestPath_UnknownNode_ReturnsInfinity()
+    public void ShortestPath_UnknownNode_ReturnsMaxValue()
     {
         var graph = new EdgeWeightedGraph<int, int>();
         graph.AddUndirectedEdge(1, 2, 5);
 
         var sp = new DijkstraShortestPath<int, int>(graph, 1);
-        Assert.That(sp.DistanceTo(99), Is.EqualTo(double.PositiveInfinity));
+        Assert.That(sp.DistanceTo(99), Is.EqualTo(int.MaxValue));
     }
 
     [Test]
@@ -78,7 +78,7 @@ public class DijkstraShortestPathTests
         graph.AddEdge(new Edge<string, int>("A", "B", 1));
 
         var sp = new DijkstraShortestPath<string, int>(graph, "B");
-        Assert.That(sp.DistanceTo("A"), Is.EqualTo(double.PositiveInfinity));
+        Assert.That(sp.DistanceTo("A"), Is.EqualTo(int.MaxValue));
     }
 
     [Test]

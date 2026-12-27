@@ -1,0 +1,5 @@
+{
+  "$schema": "../../testcase.schema.json",
+  "nums": [1,0,0,8,6],
+  "output": 14
+}

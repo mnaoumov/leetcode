@@ -1,0 +1,5 @@
+{
+  "$schema": "../../testcase.schema.json",
+  "hamsters": ".HHH.",
+  "output": -1
+}

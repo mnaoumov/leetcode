@@ -1,7 +1,6 @@
 namespace LeetCode.Problems._3500_Minimum_Cost_to_Divide_Array_Into_Subarrays;
 
 [UsedImplicitly]
-[Category("TODO")]
 public class Tests : TestsBase<ISolution, Tests.TestCase>
 {
     protected override void TestCore(ISolution solution, TestCase testCase)

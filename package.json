@@ -3,14 +3,20 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
-    "check:dependencies": "jiti scripts/check-dependencies.ts"
+    "check:dependencies": "node scripts/check-dependencies.mts"
   },
   "devDependencies": {
-    "@mnaoumov/typescript-dev-toolkit": "^14.1.0",
-    "jiti": "^2.7.0"
+    "@mnaoumov/typescript-dev-toolkit": "^18.0.1"
   },
   "engines": {
     "node": ">=22.0.0"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "onFail": "error",
+      "version": ">=24.12.0"
+    }
   },
   "overrides": {
     "micromark-extension-math": {
